@@ -1,0 +1,44 @@
+name: build-ios-ipa
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Briefcase
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install briefcase
+
+      - name: Create iOS project
+        working-directory: ios
+        run: briefcase create iOS -y
+
+      - name: Build iOS app
+        working-directory: ios
+        run: briefcase build iOS -y
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: briefcase package iOS --adhoc-sign -y
+
+      - name: Collect IPA
+        run: |
+          mkdir -p out
+          find ios/dist -maxdepth 2 -name '*.ipa' -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kongtan-ipa
+          path: out/*.ipa
+          if-no-files-found: error

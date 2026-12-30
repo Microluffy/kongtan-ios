@@ -1,0 +1,25 @@
+[tool.briefcase]
+project_name = "Kongtan"
+bundle = "com.luffy.kongtan"
+version = "1.30"
+url = "https://example.invalid/kongtan"
+license.file = "LICENSE"
+author = "Kongtan"
+author_email = "kongtan@example.invalid"
+
+[tool.briefcase.app.kongtan]
+formal_name = "孔探任务生成器"
+description = "孔探任务报告生成器（SMART ME）"
+icon = "src/kongtan/resources/kongtan"
+sources = ["src/kongtan"]
+requires = [
+    "requests==2.34.2",
+    "jinja2==3.1.6",
+    "tqdm==4.70.2",
+    "rubicon-objc",
+]
+test_requires = []
+
+[tool.briefcase.app.kongtan.iOS]
+min_os_version = "15.0"
+info = { "NSAppTransportSecurity" = { "NSAllowsArbitraryLoads" = true } }

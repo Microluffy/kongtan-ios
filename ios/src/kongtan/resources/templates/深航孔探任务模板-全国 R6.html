@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>孔探任务监控</title>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+  <style>
+    /* 基础样式 */
+
+    /*隐藏滚动条*/
+    * {
+      scrollbar-width: none;
+      /* Firefox */
+      -ms-overflow-style: none;
+      /* IE 10+ */
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      /* Chrome/Safari/Edge */
+    }
+
+    body {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f7fa;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* 标题样式 */
+
+    h1 {
+      font-family: "fangsong", "Microsoft YaHei", Arial, sans-serif;
+      font-size: clamp(24px, 5vw, 32px);
+      /* 响应式字体大小 */
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 1rem 0;
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* select样式 */
+    h1 select {
+      flex: 1;
+      min-width: 2.5em;
+      width: auto;
+      font-family: inherit;
+      font-size: 0.85em;
+      /* 比h1小15% */
+      font-weight: 400;
+      /* 更轻 */
+      font-style: italic;
+      /* 斜体 */
+      /* 继承H1的字体设置 */
+      padding: 0 20px 4px 0;
+      border: none;
+      background-color: inherit;
+      /* 下拉箭头 */
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: all 0.3s ease;
+    }
+
+
+    /*PMS 链接跳转标签a*/
+    a {
+      text-decoration: none;
+      cursor: pointer;
+      /* 手型光标 */
+      color: inherit
+    }
+
+    a:link,
+    a:visited,
+    a:hover,
+    a:active {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    a:hover {
+      font-weight: bold;
+    }
+
+
+    /* 交互状态 */
+    h1 select:hover {
+      border-color: #b3b3b3;
+    }
+
+    h1 select:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+
+    /* 日期导航 */
+    .date-tabs {
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .tab-btn {
+      padding: 12px 25px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #666;
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      color: #2c3e50;
+      border-bottom: 3px solid #3498db;
+      font-weight: bold;
+    }
+
+    .detail-btn {
+      padding: 12px 25px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: #2f6adf;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+
+    .tab-btn:hover:not(.active) {
+      background-color: #f8f9fa;
+    }
+
+    /* 飞机卡片 */
+    .aircraft-card {
+      background: #b2d2f1;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #b2d2f1;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .card-header:hover {
+      background: #e9ecef;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 90px;
+    }
+
+    .aircraft-id {
+      font-weight: bold;
+      color: #2c3e50;
+      min-width: 80px;
+    }
+
+    .meta-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9em;
+      color: #4a5568;
+      padding: 4px 8px;
+
+      /* background: rgba(0,0,0,0.05); */
+      border-radius: 4px;
+      width: 70px;
+    }
+
+    .meta-item:first-child {
+      width: 200px;
+    }
+
+    .meta-item:nth-child(2) {
+      width: 150px;
+    }
+
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .squadron {
+      color: #718096;
+      font-size: 0.95em;
+      font-weight: 500;
+      padding-right: 40px;
+      width: 90px;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .deadline {
+      color: #718096;
+      font-size: 0.95em;
+      font-weight: 500;
+      padding-right: 50px;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-left: auto;
+      background: #95a5a6;
+    }
+
+    .status-indicator.has-task {
+      background: #e74c3c;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 0.6;
+      }
+
+      50% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.6;
+      }
+    }
+
+    /* 任务表格 */
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+
+    }
+
+    .task-table th {
+      background: #3498db;
+      color: white;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .task-table td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .task-table td:nth-child(1) {
+      width: 16%;
+    }
+
+    .task-table td:nth-child(2) {
+      width: 15%;
+    }
+
+    .task-table td:nth-child(3) {
+      width: 59%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      hyphens: auto;
+    }
+
+    .task-table td:nth-child(4) {
+      width: 10%;
+    }
+
+    .task-status-open td {
+      background: #8babca;
+    }
+
+    .task-status-track td {
+      background: #debab7;
+    }
+
+    .task-status-closed td {
+      background: rgb(181, 180, 180);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .task-status-open .status-badge {
+      background: #2ecc71;
+      color: white;
+    }
+
+    .task-status-track .status-badge {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .task-status-closed .status-badge {
+      background: gray;
+      color: white;
+    }
+
+    /*深圳夜班任务汇总表格*/
+    .night_work_info {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .night_work_info caption {
+      font-size: 1.4em;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .night_work_info th,
+    .night_work_info td {
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+
+
+    /*对所有任务已关闭的飞机进行处理*/
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-closed))),
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-closed))) .card-header {
+      background-color: rgb(181, 180, 180);
+    }
+
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-closed))) th {
+      background: rgb(144, 141, 141);
+    }
+
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-closed))) .card-header .header-left::after {
+      content: "任务已关闭";
+      font-style: italic;
+      margin-left: auto;
+    }
+
+
+    /*对所有任务已取消的飞机进行处理*/
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-track))),
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-track))) .card-header {
+      background: #debab7;
+    }
+
+    /*对所有任务已取消的飞机进行处理*/
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-track))) th {
+      background: #b89693;
+    }
+
+    .aircraft-card:not(:has(.card-body tbody tr:not(.task-status-track))) .card-header .header-left::after {
+      content: "任务已取消";
+      font-style: italic;
+      margin-left: auto;
+    }
+
+    /* 空状态 */
+    .empty {
+      color: #95a5a6;
+      font-style: italic;
+    }
+
+    .no-task {
+      padding: 20px;
+      text-align: center;
+      color: #7f8c8d;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>
+      ✈️ 孔探任务监控：
+      <select name="city" id="selectCity" onchange="switchCity()">
+        <option value="ALL">全部</option>
+        {% for areas_en, areas_zh in areas_map.items() %}
+        <option value="{{ areas_en }}" {% if areas_en=="SZX" %}selected{% endif %}>{{ areas_zh }}</option>
+        {% endfor %}
+      </select>
+
+    </h1>
+    <!-- 日期导航 -->
+    <div class="date-tabs">
+      {% for date_label, daily_data in multi_day_data.items() %}
+      <button class="tab-btn {{ 'active' if loop.index0 == 1 }}" name="{{ date_label }}-panel"
+        onclick="switchDay('{{ date_label }}')">
+        {{ date_label }}（{{ daily_data | length
+        }}架/{{day_task_dict[date_label]}}项）
+      </button>
+      {% endfor %}
+      <button class="detail-btn" onclick="changeDetails()">
+        展开所有任务
+      </button>
+    </div>
+
+    <!-- 每日数据展示 -->
+    {% for date_label, daily_data in multi_day_data.items() %}
+    <div id="{{ date_label }}-panel" class="day-panel" style="display: {{ 'block' if loop.index0 == 1 else 'none' }};">
+      {% for aircraft_id, info in daily_data.items() %}
+      <div class="aircraft-card city-{{ info.地点 }}">
+        <div class="card-header" onclick="toggleDetails('{{ date_label }}-{{ aircraft_id }}')">
+          <!-- 左侧内容 -->
+          <div class="header-left">
+            <span class="aircraft-id">{{ aircraft_id }}</span>
+            <div class="meta-group">
+              <span class="meta-item">{%if info.落地时间 %} 已到达
+                落地时间：{{info.落地时间}}{%elif info.起飞时间 %} 飞行中
+                落地报点：{{info.计划时间}} {%else%} 未起飞
+                计划时间：{{info.计划时间 or '--/-- --:--'}}{% endif %}</span>
+              <span class="meta-item">出港时间：{{info.出港时间 or '--/-- --:--'}}</span>
+              <span class="meta-item">{{ info.落地机位 or '待分配' }}</span>
+            </div>
+          </div>
+
+          <!-- 右侧内容 -->
+          <div class="header-right">
+            <span class="deadline">{{ info.到期时间 }}</span>
+            <span class="squadron">{{ info.任务中队 }}</span>
+            <span class="status-indicator {{ 'has-task' if info.任务书 }}"></span>
+          </div>
+        </div>
+
+        <div class="card-body" id="{{ date_label }}-{{ aircraft_id }}-details">
+          <!-- 任务列表 -->
+          {% if info.任务书 %}
+          <table class="task-table">
+            <thead>
+              <tr>
+                <th>任务来源</th>
+                <th>发动机件序号</th>
+                <th>工作内容</th>
+                <th width="100px">任务时限</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in info.任务书 %}
+              <tr
+                class="task-status-{{ 'open' if task.任务状态 | lower == 'open' else 'closed' if task.任务状态 | lower == 'closed' else 'track' }}">
+                <td>{{ task.任务来源 | safe }}</td>
+                <td>{{ task.PN }}/<a href="http://10.12.108.78:8080/pms/a/borescope/pmsBorescopeReport/?esn={{task.SN}}"
+                    target="_blank" title="点击查看孔探历史报告">{{task.SN}}</a></td>
+                <td>{{ task.任务内容 }}</td>
+                <td>
+                  {% if task.任务状态 | lower == "open" %}
+                  <span class="status-badge">{{ task.任务时限 }}</span>
+                  {% else %}
+                  <span class="status-badge">{{ task.任务状态 }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="no-task">今日无预定任务</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      {% if loop.index0 == 1 %}
+      <div>
+        <table class="night_work_info">
+          <caption>深圳晚班孔探任务评估表</caption>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>飞机号</th>
+              <th>机位</th>
+              <th>左/右发</th>
+              <th>发动机型号</th>
+              <th>预计落地时间</th>
+              <th>实际落地时间</th>
+              <th>航前时间</th>
+              <th>执行单位</th>
+              <th>冷却时间</th>
+              <th>预计孔探时间</th>
+              <th>历史损伤程度</th>
+              <th>EMC评估</th>
+              <th>是否摇N2</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for aircraft_id, info in daily_data.items() %}
+            {% set task_check = namespace(has_active_task=false) %}
+            {% for task in info.任务书 or [] %}
+            {% if task.任务状态 | lower in ["open", "closed"] %}
+            {% set task_check.has_active_task = true %}
+            {% endif %}
+            {% endfor %}
+
+            {% if info.地点 == "SZX" and task_check.has_active_task %}
+
+            <tr>
+              <td></td>
+              <td>{{ aircraft_id }}</td>
+              <td>{% if info.落地机位 %}{{info.落地机位[4:]}}{% endif %}</td>
+              <td></td>
+              <td>{% if info.任务书[0] %} {{ info.任务书[0].PN }} {% endif %} </td>
+              <td>{% if info.计划时间 %}{{info.计划时间[-5:]}}{% endif %}</td>
+              <td>{% if info.落地时间 %}{{info.落地时间[-5:]}}{% endif %}</td>
+              <td>{% if info.出港时间 %}{{info.出港时间[-5:]}}{% endif %}</td>
+              <td>{% if info.任务中队 == "深圳A检" %}A检{%else%}航线晚班{% endif %}</td>
+              <td>2</td>
+              <td>2</td>
+              <td></td>
+              <td>否</td>
+              <td></td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+      </div>
+      {% endif %}
+    </div>
+
+
+    {% endfor %}
+  </div>
+
+  <script>
+    //汇总表格添加序号
+    document.querySelectorAll(".night_work_info tbody tr").forEach((tr, index) => {
+      const seqCell = tr.querySelector("td:first-child");
+      if (seqCell) {
+        seqCell.textContent = index + 1;
+      }
+    });
+
+
+
+    // 切换日期面板
+    function switchDay(day) {
+      // 切换按钮状态
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.remove("active");
+      });
+      document
+        .querySelector(`button[onclick*="${day}"]`)
+        .classList.add("active");
+
+      // 切换显示内容
+      document.querySelectorAll(".day-panel").forEach((panel) => {
+        panel.style.display = "none";
+      });
+      document.getElementById(`${day}-panel`).style.display = "block";
+    }
+
+    // 初始化城市数据
+    const panels = document.querySelectorAll(".day-panel");
+    const select = document.getElementById("selectCity");
+    const allValues = Array.from(select.options).map((option) => option.value);
+    const DetailBtn = document.getElementsByClassName("detail-btn")[0]
+    let cityRecode = new Object();
+    let isExpanded = true;//折叠按钮初始状态
+    //获取各个地区任务及飞机数量
+    allValues.forEach((value) => {
+      if (value !== "ALL") {
+        cityRecode[value] = {};
+        panels.forEach((panel) => {
+          const cites = panel.querySelectorAll(`.city-${value}`);
+          let taskNums = 0;
+          let aircraftNums = 0;
+          cites.forEach((city) => {
+            const tasks = city.querySelectorAll(
+              'tr.task-status-open, tr.task-status-closed'
+            );
+            if (tasks.length > 0) {
+              aircraftNums += 1;
+            }
+            taskNums += tasks.length;
+          });
+          cityRecode[value][panel.id] = {
+            飞机架次: aircraftNums,
+            任务数量: taskNums,
+          };
+        });
+      } else {
+        cityRecode["ALL"] = {};
+        panels.forEach((panel) => {
+          const cites = panel.querySelectorAll('[class*="city-"]');
+          let taskNums = 0;
+          let aircraftNums = 0;
+          cites.forEach((city) => {
+            const tasks = city.querySelectorAll(
+              'tr.task-status-open, tr.task-status-closed'
+            );
+            if (tasks.length > 0) {
+              aircraftNums += 1;
+            }
+            taskNums += tasks.length;
+          });
+          cityRecode["ALL"][panel.id] = {
+            飞机架次: aircraftNums,
+            任务数量: taskNums,
+          };
+        });
+      }
+    });
+
+
+    // 切换城市
+    function switchCity() {
+      const selectedValue = document.getElementById("selectCity").value;
+      const allCities = document.querySelectorAll('[class*="city-"]');
+      console.log(`切换到城市: ${selectedValue}`);
+      updateBtnNums(selectedValue);
+
+      // 首先隐藏所有城市元素
+      allCities.forEach(city => {
+        city.style.display = "none";
+      });
+
+      if (selectedValue === "ALL") {
+        // 显示所有城市
+        allCities.forEach(city => {
+          city.style.display = "block";
+        });
+      } else {
+        // 仅显示选中城市
+        document.querySelectorAll(`.city-${selectedValue}`).forEach(el => {
+          el.style.display = "block";
+        });
+      }
+    }
+
+
+    //展开收起所有任务详情
+    function changeDetails() {
+      if (isExpanded) {
+        document.querySelectorAll(".card-body").forEach((div) => {
+          div.style.display = "block";
+        });
+        DetailBtn.textContent = "折叠所有任务"
+      } else {
+        document.querySelectorAll(".card-body").forEach((div) => {
+          div.style.display = "none";
+        });
+        DetailBtn.textContent = "展开所有任务"
+      }
+      isExpanded = !isExpanded;
+    }
+
+
+    // 展开/收起详情
+    function toggleDetails(id) {
+      const details = document.getElementById(`${id}-details`);
+      details.style.display =
+        details.style.display === "none" ? "block" : "none";
+    }
+
+    // 更新按钮上的飞机架次和任务数量
+    function updateBtnNums(selectCity) {
+      const btns = document.querySelectorAll("button.tab-btn ");
+      const plan = cityRecode[selectCity];
+      btns.forEach((btn) => {
+        const plane = plan[btn.name].飞机架次;
+        const TASK = plan[btn.name].任务数量;
+        btn.textContent = btn.textContent.replace(
+          /\d+架\/\d+项/,
+          `${plane}架/${TASK}项`
+        );
+      });
+    }
+
+    // 初始折叠所有详情
+    document.querySelectorAll(".card-body").forEach((div) => {
+      div.style.display = "none";
+    });
+    document.querySelectorAll('[class*="city-"]').forEach((div) => {
+      div.style.display = "none";
+    });
+    document.querySelectorAll('.city-SZX').forEach((div) => {
+      div.style.display = "block";
+    });
+    updateBtnNums("SZX");
+  </script>
+</body>
+
+</html>
